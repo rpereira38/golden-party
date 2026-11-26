@@ -103,6 +103,12 @@ const TABS = {
     const l = await api('adminActivity');
     v.append(el('div', { className: 'p' }, table(['Data', 'Ação', 'Detalhes'], l.map((a) => [fmt(a.at), a.action, a.details]))));
   },
+  Verificação: async (v) => {
+    const r = await api('adminPreflight'), icon = { ok: '✔', aviso: '⚠', erro: '✖' };
+    v.append(el('div', { className: 'p' },
+      el('h3', { textContent: r.ready ? 'Sem problemas bloqueantes' : 'Há problemas por resolver' }),
+      table(['', 'Verificação'], r.checks.map((c) => [icon[c.level], c.msg]))));
+  },
   Configurações: async (v) => {
     const c = await api('adminGetConfig'), loc = (iso) => { if (!iso) return ''; const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
     const s = el('input', { type: 'datetime-local', value: loc(c.config.competition_start) }), e = el('input', { type: 'datetime-local', value: loc(c.config.competition_end) });
