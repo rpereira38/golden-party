@@ -3,49 +3,64 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://*.googleusercontent.com data:; connect-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://*.googleusercontent.com data:; connect-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f4ecd9">
+<link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://script.google.com" crossorigin>
 <title>Golden Party — Matilde &amp; Rúben</title>
 <style>
-:root{--gold:#8a6a28;--gold-d:#6f541d;--gold-soft:#b18a3b;--bg:#fffdf8;--ink:#2b2b2b;--mut:#7a7466;--line:#eadfc6;color-scheme:light}
+:root{--bg:#f4ecd9;--gold:#8a6a28;--gold-d:#6f541d;--gold-s:#b18a3b;--ink:#2b2b2b;--mut:#6b6455;--line:#e2d4ad;color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-header{text-align:center;padding:36px 16px 12px}
-h1{margin:0;font-weight:400;font-size:clamp(28px,7vw,44px);color:var(--gold);letter-spacing:.04em}
-h1 span{display:block;font-size:.45em;letter-spacing:.3em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 50% 0,#fbf6e9 0,var(--bg) 62%);color:var(--ink);font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{text-align:center;padding:24px 16px 4px}
+.hero{display:block;width:min(94vw,580px);height:auto;margin:0 auto}
+h1{margin:4px 0 0;font:600 clamp(18px,5.4vw,28px)/1.2 system-ui,sans-serif;letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;color:var(--gold)}
+.sub{margin:8px 0 0;font-size:12px;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;color:var(--gold-d)}
+.gl{width:90px;border:0;border-top:1px solid var(--gold-s);margin:18px auto 16px;overflow:visible;height:0}
 main{max-width:1100px;margin:0 auto;padding:0 16px 80px}
-.banner{margin:16px auto;max-width:560px;text-align:center;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--mut);font-family:system-ui,sans-serif;font-size:14px}
-.card{max-width:460px;margin:20px auto;padding:22px;border:1px solid var(--line);border-radius:18px;background:#fff;text-align:center;font-family:system-ui,sans-serif}
-.card h2{font-family:Georgia,serif;font-weight:400;color:var(--gold);margin:0 0 10px}
-input[type=text]{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;margin:8px 0}
-button,.btn{background:var(--gold);color:#fff;border:0;border-radius:999px;padding:12px 22px;font-size:15px;cursor:pointer;font-family:system-ui,sans-serif}
+.banner{margin:14px auto;max-width:560px;text-align:center;padding:11px 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--gold-d);font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+.card{max-width:460px;margin:20px auto;padding:22px;border:1px solid var(--line);border-radius:4px;background:rgba(255,255,255,.55);text-align:center}
+.card h2{margin:0 0 10px;font:600 13px system-ui,sans-serif;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;color:var(--gold)}
+.card p{margin:0 0 6px;color:var(--mut);font-size:15px}
+input[type=text]{width:100%;padding:12px;border:1px solid var(--line);border-radius:2px;font-size:16px;margin:10px 0;background:#fff}
+button{background:var(--gold);color:#fff;border:1px solid var(--gold);border-radius:2px;padding:12px 24px;min-height:44px;font:600 12px system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}
 button:hover{background:var(--gold-d)}button:disabled{opacity:.5;cursor:not-allowed}
-button.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}
-.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin:20px 0;font-family:system-ui,sans-serif;font-size:14px;color:var(--mut)}
-select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px}
+button.ghost{background:transparent;color:var(--gold-d)}button.ghost:hover{background:var(--line)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,h2:focus-visible{outline:3px solid #1a56db;outline-offset:2px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin:22px 0 14px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-d)}
+select{padding:8px 10px;border:1px solid var(--line);border-radius:2px;background:#fff;font-size:13px;min-height:40px}
 .grid{column-gap:14px;columns:2}
 @media(min-width:700px){.grid{columns:3}}@media(min-width:1000px){.grid{columns:4}}
-.ph{break-inside:avoid;margin:0 0 14px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
-.ph img{display:block;width:100%;height:auto;background:#f4ecd8}
-.ph .meta{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;font-family:system-ui,sans-serif;font-size:13px}
-.ph .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:8px}
-.like{background:none;color:var(--gold);padding:4px 8px;border:1px solid var(--line);border-radius:999px;font-size:13px}
-.like.on{background:var(--gold);color:#fff}.like:hover{background:var(--line)}.like.on:hover{background:var(--gold-d)}
-button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,h2:focus-visible{outline:3px solid #1a56db;outline-offset:2px}
-button,select{min-height:40px}
+.ph{break-inside:avoid;margin:0 0 14px;background:#fff;border:1px solid var(--line);border-radius:4px;overflow:hidden;position:relative;content-visibility:auto;contain-intrinsic-size:auto 280px}
+.box{background:#efe4c8;overflow:hidden}
+.box img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+.box img.in{opacity:1}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 10px;font-size:13px}
+.who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;color:var(--ink)}
+.like{background:none;color:var(--gold-d);padding:4px 10px;min-height:34px;border:1px solid var(--line);border-radius:999px;font:600 13px system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.like.on{background:var(--gold);color:#fff;border-color:var(--gold)}.like:hover{background:var(--line)}.like.on:hover{background:var(--gold-d)}
 .rank{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.92);color:var(--gold-d);border-radius:999px;padding:2px 9px;font:600 12px system-ui}
-.winner{max-width:520px;margin:24px auto;padding:22px;text-align:center;border:2px solid var(--gold);border-radius:22px;background:linear-gradient(180deg,#fff8e4,#fff);animation:glow 2.4s ease-in-out infinite alternate}
-.winner img{width:100%;border-radius:14px;margin:12px 0}
-@keyframes glow{from{box-shadow:0 0 0 rgba(177,138,59,0)}to{box-shadow:0 0 34px rgba(177,138,59,.45)}}
-.spin{display:inline-block;width:16px;height:16px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px;margin-right:6px}
-@keyframes s{to{transform:rotate(360deg)}}
-.msg{min-height:20px;font:14px system-ui;margin-top:10px}.err{color:#b3261e}.okm{color:#2e7d32}
+.sk{break-inside:avoid;margin:0 0 14px;border-radius:4px;background:linear-gradient(90deg,#efe4c8 25%,#f8f1df 50%,#efe4c8 75%);background-size:200% 100%;animation:sh 1.4s linear infinite}
+.sk:nth-child(odd){height:210px}.sk:nth-child(even){height:270px}
+@keyframes sh{to{background-position:-200% 0}}
+.winner{max-width:520px;margin:24px auto;padding:22px;text-align:center;border:1px solid var(--gold-s);border-radius:4px;background:linear-gradient(180deg,#fffaf0,#f8f0dc);animation:glow 2.4s ease-in-out infinite alternate}
+.winner img{width:100%;border-radius:2px;margin:12px 0}
+@keyframes glow{from{box-shadow:0 0 0 rgba(177,138,59,0)}to{box-shadow:0 0 34px rgba(177,138,59,.4)}}
+.msg{min-height:20px;font-size:14px;margin-top:10px}.err{color:#b3261e}.okm{color:#2e7d32}
 progress{width:100%;margin-top:10px;accent-color:var(--gold)}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><h1>Golden Party<span>Matilde &amp; Rúben</span></h1><button id="shareBtn" class="ghost" style="margin-top:14px">Partilhar</button></header>
+<header>
+  <img class="hero" src="hero.webp" width="1000" height="540" alt="Matilde e Rúben, 15 e 18 anos" fetchpriority="high" decoding="async">
+  <h1>Golden Party</h1>
+  <p class="sub">Matilde &amp; Rúben · Juntos numa só festa</p>
+  <hr class="gl">
+  <button id="shareBtn" class="ghost">Partilhar</button>
+</header>
 <main>
   <div id="banner" class="banner" role="status" aria-live="polite" hidden></div>
   <section id="winnerBox" hidden></section>
@@ -53,7 +68,7 @@ progress{width:100%;margin-top:10px;accent-color:var(--gold)}
   <section id="reg" class="card" hidden>
     <h2>Bem-vindo(a)</h2>
     <p>Diz-nos o teu nome para participares na competição fotográfica.</p>
-    <input id="nameIn" type="text" aria-label="O teu nome" enterkeyhint="go" maxlength="40" placeholder="O teu nome" autocomplete="name">
+    <input id="nameIn" type="text" maxlength="40" placeholder="O teu nome" autocomplete="name" aria-label="O teu nome" enterkeyhint="go">
     <button id="regBtn">Entrar</button>
     <div id="regMsg" class="msg" role="status"></div>
   </section>
@@ -69,9 +84,9 @@ progress{width:100%;margin-top:10px;accent-color:var(--gold)}
 
   <div class="bar" id="bar" hidden>
     <span id="counts"></span>
-    <label>Ordenar: <select id="sort"><option value="pop">Popularidade</option><option value="new">Mais recentes</option><option value="rand">Aleatória</option></select></label>
+    <label>Ordenar <select id="sort"><option value="pop">Popularidade</option><option value="new">Mais recentes</option><option value="rand">Aleatória</option></select></label>
   </div>
-  <div id="grid" class="grid"></div>
+  <div id="grid" class="grid" aria-busy="true"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
   <p id="empty" class="banner" hidden>Ainda não há fotografias.</p>
 </main>
 
@@ -90,7 +105,7 @@ async function api(action, body, retry = 4) {
   const j = await r.json();
   if (!j.success) {
     if (j.error && j.error.code === 'BUSY' && retry > 0) { await new Promise((k) => setTimeout(k, 1500 + Math.random() * 1500)); return api(action, body, retry - 1); }
-    throw new Error(j.error ? j.error.message : 'Erro desconhecido.');
+    const er = new Error(j.error ? j.error.message : 'Erro desconhecido.'); er.code = j.error && j.error.code; throw er;
   }
   return j.data;
 }
@@ -105,9 +120,15 @@ const msg = (el, t, cls) => { el.textContent = t; el.className = 'msg ' + (cls |
 
 async function refresh() {
   try {
-    [S, G] = await Promise.all([get('state'), get('gallery')]);
-    if (me && !liked.size) { try { liked = new Set((await api('myLikes', { token: me.token })).photoIds); } catch (e) {} }
-  } catch (e) { showBanner('Não foi possível carregar os dados. ' + e.message); return; }
+    const d = me ? await api('bootMe', { token: me.token }) : await get('boot'); // 1 só pedido: estado + galeria (+ gostos)
+    if (me) liked = new Set(d.photoIds);
+    S = d.info; G = d.gallery;
+    try { localStorage.setItem('gp_boot', JSON.stringify({ info: S, gallery: G })); } catch (e) {}
+  } catch (e) {
+    if (e.code === 'UNAUTHORIZED' && me) { me = null; liked = new Set(); try { localStorage.removeItem('gp_me'); } catch (x) {} return refresh(); }
+    if (!G) showBanner('Não foi possível carregar os dados. ' + e.message);
+    return;
+  }
   render();
 }
 
@@ -166,45 +187,62 @@ function renderWinner() {
   w.append(h, im, p); box.append(w); h.focus({ preventScroll: true });
 }
 
+const cards = new Map();
+function card(p) {
+  const f = document.createElement('figure'); f.className = 'ph';
+  const box = document.createElement('div'); box.className = 'box';
+  box.style.aspectRatio = p.width && p.height ? p.width + '/' + p.height : '4/5';
+  const im = new Image(); im.alt = 'Fotografia de ' + p.participantName; im.decoding = 'async'; im.loading = 'lazy';
+  im.srcset = imgUrl(p.fileId, 400) + ' 400w, ' + imgUrl(p.fileId, 800) + ' 800w';
+  im.sizes = '(min-width:1000px) 25vw, (min-width:700px) 33vw, 50vw';
+  im.src = imgUrl(p.fileId, 600);
+  im.onload = im.onerror = () => im.classList.add('in');
+  box.append(im);
+  const r = document.createElement('span'); r.className = 'rank';
+  const m = document.createElement('div'); m.className = 'meta';
+  f.append(box, r, m); return f;
+}
+// Atualiza só o rodapé do cartão: a imagem nunca é recriada nem recarregada.
+function update(f, p) {
+  f.querySelector('.rank').textContent = '#' + p.rank;
+  const m = f.querySelector('.meta'); m.replaceChildren();
+  const who = document.createElement('span'); who.className = 'who'; who.textContent = p.participantName; m.append(who);
+  const own = me && me.participantId === p.participantId, open = G.state === 'open';
+  if (me && G.state !== 'ended') { const fl = document.createElement('button'); fl.className = 'like'; fl.textContent = '⚑'; fl.title = 'Pedir remoção'; fl.setAttribute('aria-label', 'Pedir remoção desta fotografia'); fl.onclick = () => report(p); m.append(fl); }
+  if (!own && me && open) {
+    const b = document.createElement('button'); b.className = 'like' + (liked.has(p.id) ? ' on' : '');
+    b.textContent = '♥ ' + p.likeCount; b.setAttribute('aria-pressed', liked.has(p.id));
+    b.setAttribute('aria-label', 'Gostar da fotografia de ' + p.participantName + ', ' + p.likeCount + ' gostos');
+    b.onclick = () => like(p, b); m.append(b);
+  } else { const c = document.createElement('span'); c.textContent = '♥ ' + p.likeCount; c.style.color = 'var(--gold-d)'; m.append(c); }
+}
 function renderGrid() {
-  const mode = $('sort').value;
+  const grid = $('grid'), mode = $('sort').value;
+  grid.querySelectorAll('.sk').forEach((n) => n.remove()); grid.removeAttribute('aria-busy');
   let list = G.photos.slice();
   if (mode === 'new') list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   else if (mode === 'rand') {
     if (!shuffle) shuffle = Object.fromEntries(list.map((p) => [p.id, Math.random()]));
     list.sort((a, b) => (shuffle[a.id] ?? 1) - (shuffle[b.id] ?? 1));
   }
-  const grid = $('grid'); grid.replaceChildren();
-  list.forEach((p) => {
-    const f = document.createElement('figure'); f.className = 'ph';
-    const im = document.createElement('img'); im.loading = 'lazy'; im.decoding = 'async';
-    im.src = imgUrl(p.fileId, 600); im.alt = 'Fotografia de ' + p.participantName;
-    const r = document.createElement('span'); r.className = 'rank'; r.textContent = '#' + p.rank;
-    const m = document.createElement('div'); m.className = 'meta';
-    const who = document.createElement('span'); who.className = 'who'; who.textContent = p.participantName;
-    m.append(who);
-    const own = me && me.participantId === p.participantId;
-    if (me && G.state !== 'ended') { const fl = document.createElement('button'); fl.className = 'like'; fl.textContent = '⚑'; fl.title = 'Pedir remoção'; fl.setAttribute('aria-label', 'Pedir remoção desta fotografia'); fl.onclick = () => report(p); m.append(fl); }
-    if (!own && me && G.state === 'open') {
-      const b = document.createElement('button'); b.className = 'like' + (liked.has(p.id) ? ' on' : '');
-      b.textContent = '♥ ' + p.likeCount; b.setAttribute('aria-pressed', liked.has(p.id)); b.setAttribute('aria-label', 'Gostar da fotografia de ' + p.participantName + ', ' + p.likeCount + ' gostos');
-      b.onclick = () => like(p, b);
-      m.append(b);
-    } else {
-      const c = document.createElement('span'); c.textContent = '♥ ' + p.likeCount; c.style.color = 'var(--gold)'; m.append(c);
-    }
-    f.append(im, r, m); grid.append(f);
+  const ids = new Set(list.map((p) => p.id));
+  cards.forEach((f, id) => { if (!ids.has(id)) { f.remove(); cards.delete(id); } });
+  list.forEach((p, i) => {
+    let f = cards.get(p.id); if (!f) { f = card(p); cards.set(p.id, f); }
+    update(f, p);
+    if (grid.children[i] !== f) grid.insertBefore(f, grid.children[i] || null); // mover não recarrega a imagem
   });
 }
 
 async function like(p, btn) {
   btn.disabled = true;
+  const was = liked.has(p.id);
+  was ? liked.delete(p.id) : liked.add(p.id); p.likeCount += was ? -1 : 1; update(cards.get(p.id), p); // resposta imediata
   try {
     const r = await api('toggleLike', { token: me.token, photoId: p.id });
-    r.liked ? liked.add(p.id) : liked.delete(p.id);
-    p.likeCount = r.likeCount;
-    G = await get('gallery'); render();
-  } catch (e) { showBanner(e.message); btn.disabled = false; }
+    r.liked ? liked.add(p.id) : liked.delete(p.id); p.likeCount = r.likeCount;
+  } catch (e) { was ? liked.add(p.id) : liked.delete(p.id); p.likeCount += was ? 1 : -1; showBanner(e.message); }
+  update(cards.get(p.id), p);
 }
 
 $('regBtn').onclick = async () => {
@@ -242,7 +280,7 @@ async function optimize(file) {
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
   const blob = await new Promise((res) => c.toBlob(res, 'image/webp', QUALITY));
   if (!blob || blob.type !== 'image/webp') throw new Error('Este browser não consegue gerar WebP. Experimenta o Chrome ou o Safari mais recente.');
-  return blob;
+  blob.w = c.width; blob.h = c.height; return blob;
 }
 const b64 = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = () => rej(new Error('Falha a ler a fotografia.')); r.readAsDataURL(blob); });
 
@@ -262,13 +300,15 @@ async function upload(file) {
       await api('uploadChunk', { token: me.token, uploadId: s.uploadId, offset: off, data });
       prog.value = Math.round(Math.min(off + s.chunkSize, file.size) / file.size * 90);
     }
-    await api('uploadComplete', { token: me.token, uploadId: s.uploadId, optimizedData: await b64(opt) });
+    await api('uploadComplete', { token: me.token, uploadId: s.uploadId, optimizedData: await b64(opt), width: opt.w, height: opt.h });
     prog.value = 100; msg(out, 'Fotografia enviada! 🎉', 'okm');
     shuffle = null; await refresh();
   } catch (e) { msg(out, e.message, 'err'); }
   busy = false; $('pickBtn').disabled = false; setTimeout(() => (prog.hidden = true), 1500);
 }
 
+try { const c = JSON.parse(localStorage.getItem('gp_boot') || 'null'); if (c) { S = c.info; G = c.gallery; render(); } } catch (e) {} // pinta já com os últimos dados
+$('nameIn').onkeydown = (e) => { if (e.key === 'Enter') $('regBtn').click(); };
 refresh();
 setInterval(() => { if (!busy && !document.hidden) refresh(); }, 60000);
 </script>
