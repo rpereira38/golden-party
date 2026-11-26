@@ -42,6 +42,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbyWyFt0lmQB4aKQJqViAWXp
 const $ = (i) => document.getElementById(i);
 let tok = sessionStorage.getItem('gp_admin') || '';
 const say = (t) => ($('m').textContent = t);
+window.addEventListener('unhandledrejection', (e) => say((e.reason && e.reason.message) || 'Ocorreu um erro.')); // erros de botões async
 const fmt = (iso) => (iso ? new Date(iso).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) : '');
 const mb = (n) => (n / 1048576).toFixed(1) + ' MB';
 const img = (id) => 'https://lh3.googleusercontent.com/d/' + id + '=w120';
@@ -125,7 +126,10 @@ const TABS = {
   Exportar: async (v) => {
     const s = await api('adminStorage'), row = (n, x) => [n, x.files, mb(x.bytes)];
     const csv = (kind) => async () => { const r = await api('adminExport', { kind }); dl(r.filename, r.csv, 'text/csv'); };
-    const out = el('p', { className: 'dim' });
+    const out = el('p', { className: 'dim' }), out2 = el('p', { className: 'dim' });
+    const link = (u, t) => el('a', { href: u, target: '_blank', rel: 'noopener', textContent: t });
+    const backup = async () => { say('A criar cópia…'); const r = await api('adminBackup'); say(''); out2.replaceChildren('Cópia criada: ', link(r.url, r.name)); };
+    const winner = async () => { const r = await api('adminSaveWinner'); out2.replaceChildren('Vencedor (' + r.participantName + ', ' + r.likeCount + ' gostos) guardado: ', link(r.original, 'original'), ' · ', link(r.optimized, 'otimizada')); };
     v.append(
       el('div', { className: 'p' }, el('h3', { textContent: 'Armazenamento' }),
         table(['Pasta', 'Ficheiros', 'Tamanho'], [row('Originais', s.originais), row('Otimizadas', s.otimizadas), row('Exportações', s.exportacoes)]),
@@ -133,7 +137,8 @@ const TABS = {
       el('div', { className: 'p' }, el('h3', { textContent: 'Exportações' }),
         btn('Classificação (CSV)', csv('ranking')), ' ', btn('Participantes (CSV)', csv('participants')), ' ',
         btn('ZIP das fotografias otimizadas', async () => { say('A criar ZIP…'); const r = await api('adminExportZip'); say(''); out.replaceChildren('ZIP criado (' + r.photos + ' fotografias): ', el('a', { href: r.url, target: '_blank', rel: 'noopener', textContent: r.name })); }),
-        out, el('p', { className: 'dim', textContent: 'Os originais completos estão na pasta "Fotografias Originais" do Google Drive; cada fotografia individual tem ligação na aba Fotografias.' })));
+        out, el('p', { className: 'dim', textContent: 'Os originais completos estão na pasta "Fotografias Originais" do Google Drive; cada fotografia individual tem ligação na aba Fotografias.' }),
+        el('p', {}, btn('Cópia de segurança agora', backup), ' ', btn('Guardar vencedor no Drive', winner)), out2));
   },
 };
 
