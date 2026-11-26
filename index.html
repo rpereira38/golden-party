@@ -14,41 +14,53 @@
 *{box-sizing:border-box}
 html{background:var(--bg)}
 body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 50% 0,#fbf6e9 0,var(--bg) 62%);color:var(--ink);font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-header{text-align:center;padding:24px 16px 4px}
-.hero{display:block;width:min(94vw,580px);height:auto;margin:0 auto}
-h1{margin:4px 0 0;font:600 clamp(18px,5.4vw,28px)/1.2 system-ui,sans-serif;letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;color:var(--gold)}
-.sub{margin:8px 0 0;font-size:12px;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;color:var(--gold-d)}
-.gl{width:90px;border:0;border-top:1px solid var(--gold-s);margin:18px auto 16px;overflow:visible;height:0}
-main{max-width:1100px;margin:0 auto;padding:0 16px 80px}
-.banner{margin:14px auto;max-width:560px;text-align:center;padding:11px 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--gold-d);font-size:12px;letter-spacing:.16em;text-transform:uppercase}
-.card{max-width:460px;margin:20px auto;padding:22px;border:1px solid var(--line);border-radius:4px;background:rgba(255,255,255,.55);text-align:center}
+body>header{text-align:center;padding:20px 16px 4px}
+.hero{display:block;width:min(94vw,520px);height:auto;margin:0 auto}
+h1{margin:4px 0 0;font:600 clamp(18px,5.4vw,26px)/1.2 system-ui,sans-serif;letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;color:var(--gold)}
+.sub{margin:8px 0 0;font-size:12px;line-height:1.9;letter-spacing:.28em;text-indent:.28em;text-transform:uppercase;color:var(--gold-d)}
+.gl{width:90px;border:0;border-top:1px solid var(--gold-s);margin:16px auto 14px;height:0}
+main{max-width:520px;margin:0 auto;padding:0 12px 80px}
+.banner{margin:14px auto;text-align:center;padding:11px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--gold-d);font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+.card{margin:16px 0;padding:20px;border:1px solid var(--line);border-radius:4px;background:rgba(255,255,255,.6);text-align:center}
 .card h2{margin:0 0 10px;font:600 13px system-ui,sans-serif;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;color:var(--gold)}
 .card p{margin:0 0 6px;color:var(--mut);font-size:15px}
 input[type=text]{width:100%;padding:12px;border:1px solid var(--line);border-radius:2px;font-size:16px;margin:10px 0;background:#fff}
 button{background:var(--gold);color:#fff;border:1px solid var(--gold);border-radius:2px;padding:12px 24px;min-height:44px;font:600 12px system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}
 button:hover{background:var(--gold-d)}button:disabled{opacity:.5;cursor:not-allowed}
 button.ghost{background:transparent;color:var(--gold-d)}button.ghost:hover{background:var(--line)}
-button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,h2:focus-visible{outline:3px solid #1a56db;outline-offset:2px}
-.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin:22px 0 14px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-d)}
-select{padding:8px 10px;border:1px solid var(--line);border-radius:2px;background:#fff;font-size:13px;min-height:40px}
-.grid{column-gap:14px;columns:2}
-@media(min-width:700px){.grid{columns:3}}@media(min-width:1000px){.grid{columns:4}}
-.ph{break-inside:avoid;margin:0 0 14px;background:#fff;border:1px solid var(--line);border-radius:4px;overflow:hidden;position:relative;content-visibility:auto;contain-intrinsic-size:auto 280px}
-.box{background:#efe4c8;overflow:hidden}
-.box img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+button:focus-visible,input:focus-visible,a:focus-visible,h2:focus-visible{outline:3px solid #1a56db;outline-offset:2px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin:14px -12px 16px;padding:10px 12px;background:rgba(244,236,217,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-d)}
+.tabs{display:flex;gap:6px}
+.tabs button{background:transparent;color:var(--gold-d);border:1px solid var(--line);padding:7px 12px;min-height:36px;font-size:11px;letter-spacing:.1em}
+.tabs button.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+.feed{display:flex;flex-direction:column;gap:22px}
+.post{background:#fff;border:1px solid var(--line);border-radius:4px;content-visibility:auto;contain-intrinsic-size:auto 600px}
+.ph-h{text-align:left;display:flex;align-items:center;gap:10px;padding:10px 12px}
+.av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font:600 14px system-ui,sans-serif;background:linear-gradient(135deg,#dcb865,#8a6a28);box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--gold-s)}
+.nm{flex:1;min-width:0;line-height:1.25}
+.nm b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm small{color:var(--mut);font-size:12px}
+.ic{background:none;border:0;color:var(--gold-d);padding:6px;min-height:40px;min-width:40px;display:inline-grid;place-items:center;border-radius:50%;letter-spacing:0}
+.ic:hover{background:var(--line)}
+span.ic{opacity:.4}
+.ic.on svg{fill:var(--gold);stroke:var(--gold)}
+.ic svg{display:block;width:26px;height:26px}
+.flag svg{width:19px;height:19px}
+.box{position:relative;background:#efe4c8;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.box img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s;-webkit-user-drag:none}
 .box img.in{opacity:1}
-.meta{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 10px;font-size:13px}
-.who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;color:var(--ink)}
-.like{background:none;color:var(--gold-d);padding:4px 10px;min-height:34px;border:1px solid var(--line);border-radius:999px;font:600 13px system-ui,sans-serif;letter-spacing:0;text-transform:none}
-.like.on{background:var(--gold);color:#fff;border-color:var(--gold)}.like:hover{background:var(--line)}.like.on:hover{background:var(--gold-d)}
-.rank{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.92);color:var(--gold-d);border-radius:999px;padding:2px 9px;font:600 12px system-ui}
-.sk{break-inside:avoid;margin:0 0 14px;border-radius:4px;background:linear-gradient(90deg,#efe4c8 25%,#f8f1df 50%,#efe4c8 75%);background-size:200% 100%;animation:sh 1.4s linear infinite}
-.sk:nth-child(odd){height:210px}.sk:nth-child(even){height:270px}
+.pop{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0}
+.pop svg{width:96px;height:96px;fill:#fff;filter:drop-shadow(0 4px 20px rgba(0,0,0,.4))}
+.pop.go{animation:pop .8s ease}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.15)}60%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.act{display:flex;align-items:center;padding:4px 6px 0}
+.lk{margin:0;padding:0 14px 12px;font-size:14px;font-weight:600}
+.sk{height:520px;border:1px solid var(--line);border-radius:4px;background:linear-gradient(90deg,#efe4c8 25%,#f8f1df 50%,#efe4c8 75%);background-size:200% 100%;animation:sh 1.4s linear infinite}
 @keyframes sh{to{background-position:-200% 0}}
-.winner{max-width:520px;margin:24px auto;padding:22px;text-align:center;border:1px solid var(--gold-s);border-radius:4px;background:linear-gradient(180deg,#fffaf0,#f8f0dc);animation:glow 2.4s ease-in-out infinite alternate}
+.winner{margin:20px 0;padding:22px;text-align:center;border:1px solid var(--gold-s);border-radius:4px;background:linear-gradient(180deg,#fffaf0,#f8f0dc);animation:glow 2.4s ease-in-out infinite alternate}
 .winner img{width:100%;border-radius:2px;margin:12px 0}
 @keyframes glow{from{box-shadow:0 0 0 rgba(177,138,59,0)}to{box-shadow:0 0 34px rgba(177,138,59,.4)}}
-.msg{min-height:20px;font-size:14px;margin-top:10px}.err{color:#b3261e}.okm{color:#2e7d32}
+.msg{min-height:20px;font-size:14px;margin-top:10px}.msg:empty{display:none}.err{color:#b3261e}.okm{color:#2e7d32}
 progress{width:100%;margin-top:10px;accent-color:var(--gold)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -57,7 +69,7 @@ progress{width:100%;margin-top:10px;accent-color:var(--gold)}
 <header>
   <img class="hero" src="hero.webp" width="1000" height="540" alt="Matilde e Rúben, 15 e 18 anos" fetchpriority="high" decoding="async">
   <h1>Golden Party</h1>
-  <p class="sub">Matilde &amp; Rúben · Juntos numa só festa</p>
+  <p class="sub">Matilde &amp; Rúben<br>Juntos numa só festa</p>
   <hr class="gl">
   <button id="shareBtn" class="ghost">Partilhar</button>
 </header>
@@ -84,9 +96,9 @@ progress{width:100%;margin-top:10px;accent-color:var(--gold)}
 
   <div class="bar" id="bar" hidden>
     <span id="counts"></span>
-    <label>Ordenar <select id="sort"><option value="pop">Popularidade</option><option value="new">Mais recentes</option><option value="rand">Aleatória</option></select></label>
+    <div class="tabs" id="tabs" role="group" aria-label="Ordenar fotografias"><button data-s="pop" class="on" aria-pressed="true">Populares</button><button data-s="new" aria-pressed="false">Recentes</button><button data-s="rand" aria-pressed="false">Aleatória</button></div>
   </div>
-  <div id="grid" class="grid" aria-busy="true"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+  <div id="grid" class="feed" aria-busy="true"><div class="sk"></div><div class="sk"></div></div>
   <p id="empty" class="banner" hidden>Ainda não há fotografias.</p>
 </main>
 
@@ -188,40 +200,67 @@ function renderWinner() {
 }
 
 const cards = new Map();
+let sortMode = 'pop';
+const HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+const FLAG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z"/></svg>';
+function ago(iso) {
+  const s = (Date.now() - new Date(iso)) / 1000;
+  if (s < 60) return 'agora';
+  if (s < 3600) return 'há ' + Math.floor(s / 60) + ' min';
+  if (s < 86400) return 'há ' + Math.floor(s / 3600) + ' h';
+  return 'há ' + Math.floor(s / 86400) + ' d';
+}
+function mk(tag, cls) { const e = document.createElement(tag); if (cls) e.className = cls; return e; }
+
 function card(p) {
-  const f = document.createElement('figure'); f.className = 'ph';
-  const box = document.createElement('div'); box.className = 'box';
-  box.style.aspectRatio = p.width && p.height ? p.width + '/' + p.height : '4/5';
-  const im = new Image(); im.alt = 'Fotografia de ' + p.participantName; im.decoding = 'async'; im.loading = 'lazy';
-  im.srcset = imgUrl(p.fileId, 400) + ' 400w, ' + imgUrl(p.fileId, 800) + ' 800w';
-  im.sizes = '(min-width:1000px) 25vw, (min-width:700px) 33vw, 50vw';
-  im.src = imgUrl(p.fileId, 600);
-  im.onload = im.onerror = () => im.classList.add('in');
-  box.append(im);
-  const r = document.createElement('span'); r.className = 'rank';
-  const m = document.createElement('div'); m.className = 'meta';
-  f.append(box, r, m); return f;
+  const f = mk('article', 'post'), h = mk('header', 'ph-h');
+  const av = mk('span', 'av'); av.textContent = (p.participantName || '?').trim().charAt(0).toUpperCase(); av.setAttribute('aria-hidden', 'true');
+  const nm = mk('div', 'nm'); nm.append(mk('b'), mk('small')); h.append(av, nm);
+  const box = mk('div', 'box');
+  const r = p.width && p.height ? p.width / p.height : 0.8; // como no Instagram: limita entre retrato 4:5 e paisagem 16:9
+  box.style.aspectRatio = String(Math.min(Math.max(r, 0.8), 1.78));
+  const im = new Image(); im.alt = 'Fotografia de ' + p.participantName; im.decoding = 'async'; im.loading = 'lazy'; im.draggable = false;
+  im.srcset = imgUrl(p.fileId, 480) + ' 480w, ' + imgUrl(p.fileId, 960) + ' 960w'; im.sizes = '(min-width:520px) 496px, 100vw';
+  im.src = imgUrl(p.fileId, 720); im.onload = im.onerror = () => im.classList.add('in');
+  const pop = mk('span', 'pop'); pop.innerHTML = HEART; pop.setAttribute('aria-hidden', 'true');
+  box.append(im, pop);
+  let last = 0; // duplo toque / duplo clique para gostar
+  box.addEventListener('pointerup', () => { const t = Date.now(); if (t - last < 320) { last = 0; dbl(p.id); } else last = t; });
+  f.append(h, box, mk('div', 'act'), mk('p', 'lk')); return f;
 }
-// Atualiza só o rodapé do cartão: a imagem nunca é recriada nem recarregada.
+
+function canLike(p) { return me && G.state === 'open' && me.participantId !== p.participantId; }
+
+function dbl(id) {
+  const p = G.photos.find((x) => x.id === id), f = cards.get(id);
+  if (!p || !f || !canLike(p)) return;
+  const pop = f.querySelector('.pop'); pop.classList.remove('go'); void pop.offsetWidth; pop.classList.add('go');
+  if (!liked.has(id)) like(p, null);
+}
+
+// Atualiza só o texto e os botões: a imagem nunca é recriada nem recarregada.
 function update(f, p) {
-  f.querySelector('.rank').textContent = '#' + p.rank;
-  const m = f.querySelector('.meta'); m.replaceChildren();
-  const who = document.createElement('span'); who.className = 'who'; who.textContent = p.participantName; m.append(who);
-  const own = me && me.participantId === p.participantId, open = G.state === 'open';
-  if (me && G.state !== 'ended') { const fl = document.createElement('button'); fl.className = 'like'; fl.textContent = '⚑'; fl.title = 'Pedir remoção'; fl.setAttribute('aria-label', 'Pedir remoção desta fotografia'); fl.onclick = () => report(p); m.append(fl); }
-  if (!own && me && open) {
-    const b = document.createElement('button'); b.className = 'like' + (liked.has(p.id) ? ' on' : '');
-    b.textContent = '♥ ' + p.likeCount; b.setAttribute('aria-pressed', liked.has(p.id));
-    b.setAttribute('aria-label', 'Gostar da fotografia de ' + p.participantName + ', ' + p.likeCount + ' gostos');
-    b.onclick = () => like(p, b); m.append(b);
-  } else { const c = document.createElement('span'); c.textContent = '♥ ' + p.likeCount; c.style.color = 'var(--gold-d)'; m.append(c); }
+  f.querySelector('.nm b').textContent = p.participantName;
+  f.querySelector('.nm small').textContent = '#' + p.rank + ' · ' + ago(p.createdAt);
+  let fl = f.querySelector('.flag');
+  if (me && G.state !== 'ended') {
+    if (!fl) { fl = mk('button', 'ic flag'); fl.innerHTML = FLAG; fl.title = 'Pedir remoção'; fl.setAttribute('aria-label', 'Pedir remoção desta fotografia'); fl.onclick = () => report({ id: p.id }); f.querySelector('.ph-h').append(fl); }
+  } else if (fl) fl.remove();
+  const act = f.querySelector('.act'); act.replaceChildren();
+  if (canLike(p)) {
+    const b = mk('button', 'ic' + (liked.has(p.id) ? ' on' : '')); b.innerHTML = HEART;
+    b.setAttribute('aria-pressed', liked.has(p.id)); b.setAttribute('aria-label', 'Gostar da fotografia de ' + p.participantName);
+    b.onclick = () => like(p, b); act.append(b);
+  } else { const s = mk('span', 'ic'); s.innerHTML = HEART; s.setAttribute('aria-hidden', 'true'); act.append(s); }
+  f.querySelector('.lk').textContent = p.likeCount === 1 ? '1 gosto' : p.likeCount + ' gostos';
 }
+
 function renderGrid() {
-  const grid = $('grid'), mode = $('sort').value;
+  const grid = $('grid');
   grid.querySelectorAll('.sk').forEach((n) => n.remove()); grid.removeAttribute('aria-busy');
   let list = G.photos.slice();
-  if (mode === 'new') list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-  else if (mode === 'rand') {
+  if (sortMode === 'new') list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  else if (sortMode === 'rand') {
     if (!shuffle) shuffle = Object.fromEntries(list.map((p) => [p.id, Math.random()]));
     list.sort((a, b) => (shuffle[a.id] ?? 1) - (shuffle[b.id] ?? 1));
   }
@@ -235,7 +274,7 @@ function renderGrid() {
 }
 
 async function like(p, btn) {
-  btn.disabled = true;
+  if (btn) btn.disabled = true;
   const was = liked.has(p.id);
   was ? liked.delete(p.id) : liked.add(p.id); p.likeCount += was ? -1 : 1; update(cards.get(p.id), p); // resposta imediata
   try {
@@ -257,7 +296,11 @@ $('regBtn').onclick = async () => {
   b.disabled = false;
 };
 
-$('sort').onchange = renderGrid;
+document.querySelectorAll('#tabs button').forEach((b) => (b.onclick = () => {
+  sortMode = b.dataset.s; shuffle = null;
+  document.querySelectorAll('#tabs button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+  if (G) renderGrid();
+}));
 $('shareBtn').onclick = async () => {
   const url = location.href.split('#')[0], title = 'Golden Party — Matilde & Rúben';
   try { if (navigator.share) await navigator.share({ title, url }); else { await navigator.clipboard.writeText(url); showBanner('Ligação copiada!'); } }
