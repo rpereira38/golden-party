@@ -6,27 +6,37 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline'; img-src https://*.googleusercontent.com data:; connect-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f4ecd9">
 <title>Golden Party — Administração</title>
 <style>
-:root{--gold:#8a6a28;--line:#eadfc6;color-scheme:light}
-body{font-family:system-ui,sans-serif;max-width:980px;margin:20px auto;padding:0 14px;color:#2b2b2b;background:#fffdf8}
-h1{font-family:Georgia,serif;font-weight:400;color:var(--gold);margin:8px 0}
-nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
-button{background:var(--gold);color:#fff;border:0;border-radius:999px;padding:8px 16px;cursor:pointer;font-size:14px}
-nav button{background:#fff;color:var(--gold);border:1px solid var(--gold)}nav button.on{background:var(--gold);color:#fff}
-button.sm{padding:4px 10px;font-size:12px}button.red{background:#b3261e}
-.p{border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;background:#fff}
-input{padding:9px;border:1px solid var(--line);border-radius:8px;font-size:15px;width:100%;margin:4px 0 10px}
+:root{--bg:#f4ecd9;--gold:#8a6a28;--gold-d:#6f541d;--gold-s:#b18a3b;--line:#e2d4ad;color-scheme:light}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{font:15px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;max-width:1000px;margin:0 auto;padding:22px 14px 60px;color:#2b2b2b;background:radial-gradient(120% 60% at 50% 0,#fbf6e9 0,var(--bg) 62%);min-height:100vh}
+h1{margin:6px 0 0;text-align:center;font:600 clamp(18px,5vw,26px)/1.2 system-ui,sans-serif;letter-spacing:.4em;text-indent:.4em;text-transform:uppercase;color:var(--gold)}
+.sub{margin:6px 0 18px;text-align:center;font-size:12px;letter-spacing:.28em;text-indent:.28em;text-transform:uppercase;color:var(--gold-d)}
+h3{margin:0 0 12px;font:600 12px system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;position:sticky;top:0;padding:8px 0;background:linear-gradient(var(--bg) 80%,transparent);z-index:5}
+button{background:var(--gold);color:#fff;border:1px solid var(--gold);border-radius:2px;padding:9px 16px;cursor:pointer;font:600 11px system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+button:hover{background:var(--gold-d)}button:disabled{opacity:.5}
+nav button{background:transparent;color:var(--gold-d);border-color:var(--line)}nav button:hover{background:var(--line)}nav button.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+button.sm{padding:5px 10px;font-size:10px}button.red{background:#b3261e;border-color:#b3261e}
+.p{border:1px solid var(--line);border-radius:4px;padding:18px;margin:14px 0;background:rgba(255,255,255,.6)}
+input{padding:10px;border:1px solid var(--line);border-radius:2px;font-size:15px;width:100%;margin:4px 0 12px;background:#fff}
+label{font-size:12px;letter-spacing:.08em;color:var(--gold-d)}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
-th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font:600 11px system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-d)}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #1a56db;outline-offset:2px}
-img.t{width:46px;height:46px;object-fit:cover;border-radius:6px}
-dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0}dd{margin:0;text-align:right}
-#m{min-height:20px;font-size:14px}.dim{color:#8a8372}
+img.t{width:46px;height:46px;object-fit:cover;border-radius:2px;background:#efe4c8}
+a{color:var(--gold-d)}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0}dd{margin:0;text-align:right;font-weight:600;color:var(--gold-d)}
+#m{min-height:22px;font-size:14px;color:var(--gold-d)}.dim{color:#6b6455}
 </style>
 </head>
 <body>
-<h1>Administração — Golden Party</h1>
+<h1>Golden Party</h1>
+<p class="sub">Administração · Matilde &amp; Rúben</p>
 <section id="login" class="p" style="max-width:380px">
   <label>Palavra-passe<input id="pw" name="pw" type="password" autocomplete="current-password"></label>
   <button id="go">Entrar</button>
@@ -124,16 +134,15 @@ const TABS = {
       el('div', { className: 'p' }, el('h3', { textContent: 'Código QR' }), el('label', {}, 'Endereço da plataforma', url), qr));
   },
   Exportar: async (v) => {
-    const s = await api('adminStorage'), row = (n, x) => [n, x.files, mb(x.bytes)];
+    const row = (n, x) => [n, x.files, mb(x.bytes)], stor = el('div');
+    const loadStor = async () => { stor.textContent = 'A calcular…'; const s = await api('adminStorage'); stor.replaceChildren(table(['Pasta', 'Ficheiros', 'Tamanho'], [row('Originais', s.originais), row('Otimizadas', s.otimizadas), row('Exportações', s.exportacoes)]), el('p', { className: 'dim', textContent: 'Drive: ' + mb(s.driveUsedBytes) + ' de ' + mb(s.driveLimitBytes) })); };
     const csv = (kind) => async () => { const r = await api('adminExport', { kind }); dl(r.filename, r.csv, 'text/csv'); };
     const out = el('p', { className: 'dim' }), out2 = el('p', { className: 'dim' });
     const link = (u, t) => el('a', { href: u, target: '_blank', rel: 'noopener', textContent: t });
     const backup = async () => { say('A criar cópia…'); const r = await api('adminBackup'); say(''); out2.replaceChildren('Cópia criada: ', link(r.url, r.name)); };
     const winner = async () => { const r = await api('adminSaveWinner'); out2.replaceChildren('Vencedor (' + r.participantName + ', ' + r.likeCount + ' gostos) guardado: ', link(r.original, 'original'), ' · ', link(r.optimized, 'otimizada')); };
     v.append(
-      el('div', { className: 'p' }, el('h3', { textContent: 'Armazenamento' }),
-        table(['Pasta', 'Ficheiros', 'Tamanho'], [row('Originais', s.originais), row('Otimizadas', s.otimizadas), row('Exportações', s.exportacoes)]),
-        el('p', { className: 'dim', textContent: 'Drive: ' + mb(s.driveUsedBytes) + ' de ' + mb(s.driveLimitBytes) })),
+      el('div', { className: 'p' }, el('h3', { textContent: 'Armazenamento' }), btn('Calcular armazenamento', loadStor), stor),
       el('div', { className: 'p' }, el('h3', { textContent: 'Exportações' }),
         btn('Classificação (CSV)', csv('ranking')), ' ', btn('Participantes (CSV)', csv('participants')), ' ',
         btn('ZIP das fotografias otimizadas', async () => { say('A criar ZIP…'); const r = await api('adminExportZip'); say(''); out.replaceChildren('ZIP criado (' + r.photos + ' fotografias): ', el('a', { href: r.url, target: '_blank', rel: 'noopener', textContent: r.name })); }),
@@ -143,9 +152,9 @@ const TABS = {
 };
 
 async function show(name) {
-  say(''); const v = $('view'); v.replaceChildren();
+  say('A carregar…'); const v = $('view'); v.replaceChildren();
   [...$('nav').children].forEach((b) => b.classList.toggle('on', b.textContent === name));
-  try { await TABS[name](v); } catch (e) { say(e.message); }
+  try { await TABS[name](v); say(''); } catch (e) { say(e.message); }
 }
 function start() {
   $('login').hidden = true; $('nav').hidden = false;
