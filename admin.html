@@ -88,15 +88,20 @@ const TABS = {
   },
   Participantes: async (v) => {
     const l = await api('adminParticipants');
-    v.append(el('div', { className: 'p' }, table(['Nome', 'Registo', 'Foto ativa', 'Gostos dados', ''], l.map((p) => [p.name, fmt(p.createdAt), p.activePhoto ? 'sim' : 'não', p.likesGiven,
-      p.nameReleased ? 'nome libertado' : btn('Libertar nome', async () => { if (confirm('Libertar o nome "' + p.name + '" para novo registo? Os dados são mantidos.')) { await api('adminReleaseName', { participantId: p.id }); show('Participantes'); } })]))));
+    const actions = (p) => el('span', {},
+      p.nameReleased ? el('span', { className: 'dim', textContent: 'nome libertado' }) : btn('Libertar nome', async () => { if (confirm('Libertar o nome "' + p.name + '" para novo registo? Os dados são mantidos.')) { await api('adminReleaseName', { participantId: p.id }); show('Participantes'); } }),
+      ' ',
+      p.blocked
+        ? btn('Desbloquear', async () => { if (confirm('Desbloquear "' + p.name + '"? Volta a poder participar. A fotografia ocultada não é reposta: usa Fotografias → Repor.')) { await api('adminBlockParticipant', { participantId: p.id, blocked: false }); show('Participantes'); } })
+        : btn('Bloquear', async () => { if (confirm('Bloquear "' + p.name + '"? Deixa de poder enviar fotografias, dar gostos e pedir remoções; a fotografia ativa é ocultada e fica privada. É reversível e nada é apagado.')) { await api('adminBlockParticipant', { participantId: p.id, blocked: true }); show('Participantes'); } }, 'red'));
+    v.append(el('div', { className: 'p' }, table(['Nome', 'Registo', 'Foto ativa', 'Gostos dados', 'Estado', ''], l.map((p) => [p.name, fmt(p.createdAt), p.activePhoto ? 'sim' : 'não', p.likesGiven, p.blocked ? 'bloqueado' : '', actions(p)]))));
   },
   Fotografias: async (v) => {
     const l = await api('adminPhotos');
     v.append(el('div', { className: 'p' }, table(['', 'Participante', 'Estado', 'Gostos', 'Enviada', 'Original', ''], l.map((p) => [
-      el('img', { className: 't', src: img(p.fileId), alt: '', loading: 'lazy' }), p.participantName, p.status, p.likeCount, fmt(p.createdAt),
+      p.status === 'active' ? el('img', { className: 't', src: img(p.fileId), alt: '', loading: 'lazy' }) : el('a', { href: p.viewUrl, target: '_blank', rel: 'noopener', textContent: 'ver (privada)' }), p.participantName, p.status, p.likeCount, fmt(p.createdAt),
       p.originalUrl ? el('a', { href: p.originalUrl, target: '_blank', rel: 'noopener', textContent: mb(p.sizeOriginal) }) : 'a guardar…',
-      p.status === 'active' ? btn('Remover', async () => { if (confirm('Remover esta fotografia da galeria? É reversível.')) { await api('adminSetPhotoStatus', { photoId: p.id, status: 'removed' }); show('Fotografias'); } }, 'red')
+      p.status === 'active' ? btn('Remover', async () => { if (confirm('Remover esta fotografia da galeria e tornar o ficheiro privado? É reversível (Repor).')) { await api('adminSetPhotoStatus', { photoId: p.id, status: 'removed' }); show('Fotografias'); } }, 'red')
         : p.status === 'removed' ? btn('Repor', async () => { await api('adminSetPhotoStatus', { photoId: p.id, status: 'active' }); show('Fotografias'); }) : ''
     ]))));
   },

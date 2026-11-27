@@ -70,6 +70,9 @@ progress{width:100%;margin-top:10px;accent-color:var(--gold)}
 .post{animation:up .45s ease both}
 @keyframes up{from{opacity:0;transform:translateY(10px)}}
 button{transition:background .2s,transform .1s}button:active:not(:disabled){transform:scale(.97)}
+.card .priv{margin:2px 0 12px;font-size:12px;line-height:1.55;color:var(--mut);text-align:left}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:496px;margin:0 auto;z-index:40;padding:14px 16px;text-align:center;font-weight:600;font-size:15px;color:var(--gold-d);background:#fffaf0;border:1px solid var(--gold-s);border-radius:4px;box-shadow:0 8px 30px rgba(111,84,29,.25);opacity:0;transform:translateY(160%);pointer-events:none;transition:transform .35s ease,opacity .35s ease}
+.toast.show{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
 .beat svg{animation:beat .4s ease}
 @keyframes beat{40%{transform:scale(1.35)}}
 </style>
@@ -89,7 +92,8 @@ button{transition:background .2s,transform .1s}button:active:not(:disabled){tran
   <section id="reg" class="card" hidden>
     <h2>Bem-vindo(a)</h2>
     <p>Diz-nos o teu nome para participares na competição fotográfica.</p>
-    <input id="nameIn" type="text" maxlength="40" placeholder="O teu nome" autocomplete="name" aria-label="O teu nome" enterkeyhint="go">
+    <input id="nameIn" type="text" maxlength="40" placeholder="O teu nome" autocomplete="name" aria-label="O teu nome" enterkeyhint="go" aria-describedby="priv">
+    <p id="priv" class="priv"><b>Privacidade:</b> o teu nome e a tua fotografia ficam visíveis a todos os convidados (a versão pública não inclui a localização). Guardamos ainda o original da fotografia, que só a organização vê, os teus gostos e a hora do registo, sem email nem telefone. Para remover os teus dados, fala com a organização. Ao entrar, aceitas isto.</p>
     <button id="regBtn">Entrar</button>
     <div id="regMsg" class="msg" role="status"></div>
   </section>
@@ -112,13 +116,14 @@ button{transition:background .2s,transform .1s}button:active:not(:disabled){tran
   <div id="grid" class="feed" aria-busy="true"><div class="sk"></div><div class="sk"></div></div>
   <p id="empty" class="banner" hidden>Ainda não há fotografias.</p>
 </main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
 const $ = (id) => document.getElementById(id);
 const OK_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX = 15 * 1024 * 1024, DIM = 2000, QUALITY = 0.82;
-let me = null, G = null, S = null, liked = new Set(), shuffle = null, busy = false;
+let me = null, G = null, S = null, liked = new Set(), shuffle = null, busy = false, suspended = false;
 
 try { me = JSON.parse(localStorage.getItem('gp_me') || 'null'); } catch (e) {}
 
@@ -148,7 +153,7 @@ async function bootCall() {
 async function refresh() {
   try {
     const d = await bootCall(); // 1 só pedido: estado + galeria (+ gostos)
-    if (me) liked = new Set(d.photoIds);
+    if (me) { liked = new Set(d.photoIds); suspended = !!d.blocked; } else suspended = false;
     S = d.info; G = d.gallery;
     try { localStorage.setItem('gp_boot', JSON.stringify({ info: S, gallery: G })); } catch (e) {}
   } catch (e) {
@@ -157,6 +162,7 @@ async function refresh() {
     return;
   }
   render();
+  checkRank();
 }
 
 function showBanner(t) { $('banner').textContent = t; $('banner').hidden = !t; }
@@ -164,7 +170,7 @@ function showBanner(t) { $('banner').textContent = t; $('banner').hidden = !t; }
 function render() {
   const st = G.state;
   const fmt = (iso) => new Date(iso).toLocaleString('pt-PT', { dateStyle: 'long', timeStyle: 'short' });
-  showBanner({
+  showBanner(suspended ? 'A tua participação foi suspensa pela organização. Podes continuar a ver a galeria.' : {
     not_configured: 'A competição será anunciada em breve.',
     upcoming: 'A competição começa a ' + (S.start ? fmt(S.start) : '') + '.',
     open: 'Competição aberta' + (S.end ? ' até ' + fmt(S.end) : '') + '. Participa e vota!',
@@ -172,7 +178,7 @@ function render() {
   }[st]);
 
   $('reg').hidden = !!me || st === 'ended';
-  $('up').hidden = !me || st !== 'open';
+  $('up').hidden = !me || st !== 'open' || suspended;
   $('bar').hidden = false;
   $('counts').textContent = G.participants + ' participantes · ' + G.photoCount + ' fotografias';
   $('empty').hidden = G.photoCount > 0;
@@ -214,6 +220,31 @@ function renderWinner() {
   w.append(h, im, p); box.append(w); h.focus({ preventScroll: true });
 }
 
+/** Mensagem quando a fotografia do próprio convidado sobe no ranking (null = nada a dizer). Pura. */
+function rankNotice(prev, cur, state) {
+  if (!prev || !cur || prev.id !== cur.id || state !== 'open' || !(cur.rank > 0) || cur.rank >= prev.rank) return null;
+  if (cur.rank === 1) return '🥇 A tua fotografia está em 1.º lugar!';
+  if (cur.rank <= 3 && prev.rank > 3) return '🏆 A tua fotografia entrou no top 3: está em #' + cur.rank + '!';
+  return '📈 A tua fotografia subiu para #' + cur.rank + ' (estava em #' + prev.rank + ').';
+}
+let toastT = 0;
+function toast(t) {
+  const e = $('toast'); e.textContent = t; e.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('show'), 8000);
+}
+$('toast').onclick = () => { clearTimeout(toastT); $('toast').classList.remove('show'); };
+// Compara com a última posição vista neste telemóvel (também avisa quem volta mais tarde). Só com dados frescos do servidor.
+function checkRank() {
+  if (!me || !G || suspended) return;
+  const p = G.photos.find((x) => x.participantId === me.participantId);
+  if (!p || !(p.rank > 0)) return;
+  const key = 'gp_rank_' + me.participantId;
+  let prev = null; try { prev = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+  try { localStorage.setItem(key, JSON.stringify({ id: p.id, rank: p.rank })); } catch (e) {}
+  const t = rankNotice(prev, p, G.state);
+  if (t) toast(t);
+}
+
 const cards = new Map();
 let sortMode = 'pop';
 const HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
@@ -245,7 +276,7 @@ function card(p, i) {
   f.append(h, box, mk('div', 'act'), mk('p', 'lk')); return f;
 }
 
-function canLike(p) { return me && G.state === 'open' && me.participantId !== p.participantId; }
+function canLike(p) { return me && !suspended && G.state === 'open' && me.participantId !== p.participantId; }
 
 function dbl(id) {
   const p = G.photos.find((x) => x.id === id), f = cards.get(id);
@@ -259,7 +290,7 @@ function update(f, p) {
   f.querySelector('.nm b').textContent = p.participantName;
   f.querySelector('.nm small').textContent = (p.rank ? '#' + p.rank : 'Novo') + ' · ' + ago(p.createdAt);
   let fl = f.querySelector('.flag');
-  if (me && G.state !== 'ended') {
+  if (me && !suspended && G.state !== 'ended') {
     if (!fl) { fl = mk('button', 'ic flag'); fl.innerHTML = FLAG; fl.title = 'Pedir remoção'; fl.setAttribute('aria-label', 'Pedir remoção desta fotografia'); fl.onclick = () => report({ id: p.id }); f.querySelector('.ph-h').append(fl); }
   } else if (fl) fl.remove();
   const act = f.querySelector('.act'); act.replaceChildren();
