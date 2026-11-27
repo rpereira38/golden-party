@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://*.googleusercontent.com data:; connect-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: https://*.googleusercontent.com data:; connect-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f4ecd9">
 <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://script.google.com" crossorigin>
+<script>const API_URL='https://script.google.com/macros/s/AKfycbyWyFt0lmQB4aKQJqViAWXpM7WRw3p15jlwVEz1BwWMAc_h1htBLmSXYykEsLc7bc8QGw/exec';(function(){try{var m=JSON.parse(localStorage.getItem('gp_me')||'null');window.__b=m?fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'bootMe',token:m.token})}):fetch(API_URL+'?action=boot')}catch(e){}})()</script>
 <title>Golden Party — Matilde &amp; Rúben</title>
 <style>
 :root{--bg:#f4ecd9;--gold:#8a6a28;--gold-d:#6f541d;--gold-s:#b18a3b;--ink:#2b2b2b;--mut:#6b6455;--line:#e2d4ad;color-scheme:light}
@@ -63,6 +64,14 @@ span.ic{opacity:.4}
 .msg{min-height:20px;font-size:14px;margin-top:10px}.msg:empty{display:none}.err{color:#b3261e}.okm{color:#2e7d32}
 progress{width:100%;margin-top:10px;accent-color:var(--gold)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pv{display:block;max-width:100%;max-height:240px;margin:12px auto 0;border-radius:2px;object-fit:contain}
+.hero{animation:fade .9s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.post{animation:up .45s ease both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+button{transition:background .2s,transform .1s}button:active:not(:disabled){transform:scale(.97)}
+.beat svg{animation:beat .4s ease}
+@keyframes beat{40%{transform:scale(1.35)}}
 </style>
 </head>
 <body>
@@ -90,8 +99,10 @@ progress{width:100%;margin-top:10px;accent-color:var(--gold)}
     <p id="upHint">JPEG, PNG ou WebP, até 15 MB. Podes substituí-la enquanto a competição estiver aberta.</p>
     <input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
     <button id="pickBtn">Escolher fotografia</button>
+    <img id="pv" class="pv" alt="Pré-visualização da tua fotografia" hidden>
     <progress id="prog" max="100" value="0" hidden></progress>
     <div id="upMsg" class="msg" role="status"></div>
+    <div id="orig" class="msg" role="status"></div>
   </section>
 
   <div class="bar" id="bar" hidden>
@@ -104,7 +115,6 @@ progress{width:100%;margin-top:10px;accent-color:var(--gold)}
 
 <script>
 'use strict';
-const API_URL = 'https://script.google.com/macros/s/AKfycbyWyFt0lmQB4aKQJqViAWXpM7WRw3p15jlwVEz1BwWMAc_h1htBLmSXYykEsLc7bc8QGw/exec';
 const $ = (id) => document.getElementById(id);
 const OK_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX = 15 * 1024 * 1024, DIM = 2000, QUALITY = 0.82;
@@ -130,9 +140,14 @@ async function get(action) {
 const imgUrl = (id, w) => 'https://lh3.googleusercontent.com/d/' + id + '=w' + w;
 const msg = (el, t, cls) => { el.textContent = t; el.className = 'msg ' + (cls || ''); };
 
+async function bootCall() {
+  const p = window.__b; window.__b = null; // pedido iniciado no <head>
+  if (p) { try { const j = await (await p).json(); if (j.success) return j.data; } catch (e) {} }
+  return me ? api('bootMe', { token: me.token }) : get('boot');
+}
 async function refresh() {
   try {
-    const d = me ? await api('bootMe', { token: me.token }) : await get('boot'); // 1 só pedido: estado + galeria (+ gostos)
+    const d = await bootCall(); // 1 só pedido: estado + galeria (+ gostos)
     if (me) liked = new Set(d.photoIds);
     S = d.info; G = d.gallery;
     try { localStorage.setItem('gp_boot', JSON.stringify({ info: S, gallery: G })); } catch (e) {}
@@ -212,20 +227,21 @@ function ago(iso) {
 }
 function mk(tag, cls) { const e = document.createElement(tag); if (cls) e.className = cls; return e; }
 
-function card(p) {
+function card(p, i) {
   const f = mk('article', 'post'), h = mk('header', 'ph-h');
   const av = mk('span', 'av'); av.textContent = (p.participantName || '?').trim().charAt(0).toUpperCase(); av.setAttribute('aria-hidden', 'true');
   const nm = mk('div', 'nm'); nm.append(mk('b'), mk('small')); h.append(av, nm);
   const box = mk('div', 'box');
   const r = p.width && p.height ? p.width / p.height : 0.8; // como no Instagram: limita entre retrato 4:5 e paisagem 16:9
   box.style.aspectRatio = String(Math.min(Math.max(r, 0.8), 1.78));
-  const im = new Image(); im.alt = 'Fotografia de ' + p.participantName; im.decoding = 'async'; im.loading = 'lazy'; im.draggable = false;
-  im.srcset = imgUrl(p.fileId, 480) + ' 480w, ' + imgUrl(p.fileId, 960) + ' 960w'; im.sizes = '(min-width:520px) 496px, 100vw';
-  im.src = imgUrl(p.fileId, 720); im.onload = im.onerror = () => im.classList.add('in');
+  const im = new Image(); im.alt = 'Fotografia de ' + p.participantName; im.decoding = 'async'; im.loading = i < 2 ? 'eager' : 'lazy'; im.draggable = false; if (i === 0) im.fetchPriority = 'high';
+  if (p.localUrl) im.src = p.localUrl; else { im.srcset = imgUrl(p.fileId, 400) + ' 400w, ' + imgUrl(p.fileId, 720) + ' 720w'; im.sizes = '(min-width:520px) 496px, 100vw'; im.src = imgUrl(p.fileId, 720); }
+  im.onload = im.onerror = () => im.classList.add('in');
   const pop = mk('span', 'pop'); pop.innerHTML = HEART; pop.setAttribute('aria-hidden', 'true');
   box.append(im, pop);
   let last = 0; // duplo toque / duplo clique para gostar
   box.addEventListener('pointerup', () => { const t = Date.now(); if (t - last < 320) { last = 0; dbl(p.id); } else last = t; });
+  f.style.animationDelay = Math.min(i, 5) * 70 + 'ms';
   f.append(h, box, mk('div', 'act'), mk('p', 'lk')); return f;
 }
 
@@ -241,7 +257,7 @@ function dbl(id) {
 // Atualiza só o texto e os botões: a imagem nunca é recriada nem recarregada.
 function update(f, p) {
   f.querySelector('.nm b').textContent = p.participantName;
-  f.querySelector('.nm small').textContent = '#' + p.rank + ' · ' + ago(p.createdAt);
+  f.querySelector('.nm small').textContent = (p.rank ? '#' + p.rank : 'Novo') + ' · ' + ago(p.createdAt);
   let fl = f.querySelector('.flag');
   if (me && G.state !== 'ended') {
     if (!fl) { fl = mk('button', 'ic flag'); fl.innerHTML = FLAG; fl.title = 'Pedir remoção'; fl.setAttribute('aria-label', 'Pedir remoção desta fotografia'); fl.onclick = () => report({ id: p.id }); f.querySelector('.ph-h').append(fl); }
@@ -267,7 +283,7 @@ function renderGrid() {
   const ids = new Set(list.map((p) => p.id));
   cards.forEach((f, id) => { if (!ids.has(id)) { f.remove(); cards.delete(id); } });
   list.forEach((p, i) => {
-    let f = cards.get(p.id); if (!f) { f = card(p); cards.set(p.id, f); }
+    let f = cards.get(p.id); if (!f) { f = card(p, i); cards.set(p.id, f); }
     update(f, p);
     if (grid.children[i] !== f) grid.insertBefore(f, grid.children[i] || null); // mover não recarrega a imagem
   });
@@ -277,6 +293,7 @@ async function like(p, btn) {
   if (btn) btn.disabled = true;
   const was = liked.has(p.id);
   was ? liked.delete(p.id) : liked.add(p.id); p.likeCount += was ? -1 : 1; update(cards.get(p.id), p); // resposta imediata
+  if (!was) { const hb = cards.get(p.id).querySelector('.ic.on'); if (hb) hb.classList.add('beat'); }
   try {
     const r = await api('toggleLike', { token: me.token, photoId: p.id });
     r.liked ? liked.add(p.id) : liked.delete(p.id); p.likeCount = r.likeCount;
@@ -329,27 +346,62 @@ const b64 = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.
 
 async function upload(file) {
   if (busy) return;
-  const out = $('upMsg'), prog = $('prog');
+  const out = $('upMsg'), prog = $('prog'), pv = $('pv');
   if (!OK_TYPES.includes(file.type)) return msg(out, 'Formato não permitido.', 'err');
   if (file.size > MAX) return msg(out, 'A fotografia ultrapassa 15 MB.', 'err');
-  busy = true; $('pickBtn').disabled = true; prog.hidden = false; prog.value = 0;
+  busy = true; $('pickBtn').disabled = true;
+  const local = URL.createObjectURL(file); pv.src = local; pv.hidden = false; // pré-visualização imediata
+  prog.hidden = false; prog.removeAttribute('value');                          // barra indeterminada
   try {
-    msg(out, 'A otimizar…');
+    msg(out, 'A preparar…');
     const opt = await optimize(file);
-    msg(out, 'A enviar…');
-    const s = await api('uploadInit', { token: me.token, mimeType: file.type, size: file.size });
-    for (let off = 0; off < file.size; off += s.chunkSize) {
-      const data = await b64(file.slice(off, off + s.chunkSize));
-      await api('uploadChunk', { token: me.token, uploadId: s.uploadId, offset: off, data });
-      prog.value = Math.round(Math.min(off + s.chunkSize, file.size) / file.size * 90);
-    }
-    await api('uploadComplete', { token: me.token, uploadId: s.uploadId, optimizedData: await b64(opt), width: opt.w, height: opt.h });
-    prog.value = 100; msg(out, 'Fotografia enviada! 🎉', 'okm');
-    shuffle = null; await refresh();
-  } catch (e) { msg(out, e.message, 'err'); }
-  busy = false; $('pickBtn').disabled = false; setTimeout(() => (prog.hidden = true), 1500);
+    msg(out, 'A publicar…');
+    const r = await api('publishPhoto', { token: me.token, optimizedData: await b64(opt), width: opt.w, height: opt.h, mimeOriginal: file.type, sizeOriginal: file.size });
+    msg(out, 'Fotografia publicada! 🎉', 'okm');
+    G = G || { state: 'open', participants: 0, photoCount: 0, photos: [], winner: null };
+    G.photos = G.photos.filter((x) => x.participantId !== me.participantId);
+    G.photos.unshift({ id: r.photoId, fileId: r.fileId, participantId: me.participantId, participantName: me.name, likeCount: 0, createdAt: new Date().toISOString(), width: opt.w, height: opt.h, rank: 0, localUrl: local });
+    G.photoCount = G.photos.length; shuffle = null; render(); // aparece já no feed, com a imagem local
+    prog.hidden = true; busy = false; $('pickBtn').disabled = false;
+    setTimeout(() => { pv.hidden = true; }, 2500);
+    refresh();                       // sincroniza em segundo plano
+    saveOriginal(file, r.photoId);   // o original segue depois, sem bloquear
+  } catch (e) {
+    msg(out, e.message, 'err'); prog.hidden = true; pv.hidden = true; busy = false; $('pickBtn').disabled = false;
+  }
 }
 
+let origBusy = 0;
+async function saveOriginal(file, photoId) {
+  const st = $('orig'); origBusy++;
+  window.onbeforeunload = (e) => { e.preventDefault(); e.returnValue = ''; }; // evita fechar a página a meio
+  const done = () => { if (--origBusy === 0) window.onbeforeunload = null; };
+  for (let a = 0; a < 3; a++) {
+    try {
+      st.className = 'msg'; st.textContent = 'A guardar o original em segurança… 0%';
+      const s = await api('uploadInit', { token: me.token, mimeType: file.type, size: file.size, photoId });
+      for (let off = 0; off < file.size; off += s.chunkSize) {
+        const data = await b64(file.slice(off, off + s.chunkSize));
+        await api('uploadChunk', { token: me.token, uploadId: s.uploadId, offset: off, data });
+        st.textContent = 'A guardar o original em segurança… ' + Math.round(Math.min(off + s.chunkSize, file.size) / file.size * 100) + '%';
+      }
+      await api('attachOriginal', { token: me.token, uploadId: s.uploadId, photoId });
+      st.className = 'msg okm'; st.textContent = 'Original guardado ✓'; setTimeout(() => { st.textContent = ''; }, 3000);
+      return done();
+    } catch (e) {
+      if (a === 2) {
+        st.className = 'msg err'; st.textContent = 'Não foi possível guardar o original (' + e.message + '). Mantém a página aberta. ';
+        const b = document.createElement('button'); b.className = 'ghost'; b.textContent = 'Tentar de novo';
+        b.onclick = () => { st.replaceChildren(); saveOriginal(file, photoId); }; st.append(b);
+        return done();
+      }
+      await new Promise((k) => setTimeout(k, 1500));
+    }
+  }
+}
+
+
+$('reg').hidden = !!me; $('up').hidden = !me; // utilizável antes de o Google responder
 try { const c = JSON.parse(localStorage.getItem('gp_boot') || 'null'); if (c) { S = c.info; G = c.gallery; render(); } } catch (e) {} // pinta já com os últimos dados
 $('nameIn').onkeydown = (e) => { if (e.key === 'Enter') $('regBtn').click(); };
 refresh();

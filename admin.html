@@ -95,7 +95,7 @@ const TABS = {
     const l = await api('adminPhotos');
     v.append(el('div', { className: 'p' }, table(['', 'Participante', 'Estado', 'Gostos', 'Enviada', 'Original', ''], l.map((p) => [
       el('img', { className: 't', src: img(p.fileId), alt: '', loading: 'lazy' }), p.participantName, p.status, p.likeCount, fmt(p.createdAt),
-      el('a', { href: p.originalUrl, target: '_blank', rel: 'noopener', textContent: mb(p.sizeOriginal) }),
+      p.originalUrl ? el('a', { href: p.originalUrl, target: '_blank', rel: 'noopener', textContent: mb(p.sizeOriginal) }) : 'a guardar…',
       p.status === 'active' ? btn('Remover', async () => { if (confirm('Remover esta fotografia da galeria? É reversível.')) { await api('adminSetPhotoStatus', { photoId: p.id, status: 'removed' }); show('Fotografias'); } }, 'red')
         : p.status === 'removed' ? btn('Repor', async () => { await api('adminSetPhotoStatus', { photoId: p.id, status: 'active' }); show('Fotografias'); }) : ''
     ]))));
@@ -140,7 +140,7 @@ const TABS = {
     const out = el('p', { className: 'dim' }), out2 = el('p', { className: 'dim' });
     const link = (u, t) => el('a', { href: u, target: '_blank', rel: 'noopener', textContent: t });
     const backup = async () => { say('A criar cópia…'); const r = await api('adminBackup'); say(''); out2.replaceChildren('Cópia criada: ', link(r.url, r.name)); };
-    const winner = async () => { const r = await api('adminSaveWinner'); out2.replaceChildren('Vencedor (' + r.participantName + ', ' + r.likeCount + ' gostos) guardado: ', link(r.original, 'original'), ' · ', link(r.optimized, 'otimizada')); };
+    const winner = async () => { const r = await api('adminSaveWinner'); out2.replaceChildren('Vencedor (' + r.participantName + ', ' + r.likeCount + ' gostos) guardado: ', r.original ? link(r.original, 'original') : 'original em falta', ' · ', link(r.optimized, 'otimizada')); };
     v.append(
       el('div', { className: 'p' }, el('h3', { textContent: 'Armazenamento' }), btn('Calcular armazenamento', loadStor), stor),
       el('div', { className: 'p' }, el('h3', { textContent: 'Exportações' }),
