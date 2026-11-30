@@ -88,20 +88,15 @@ const TABS = {
   },
   Participantes: async (v) => {
     const l = await api('adminParticipants');
-    const actions = (p) => el('span', {},
-      p.nameReleased ? el('span', { className: 'dim', textContent: 'nome libertado' }) : btn('Libertar nome', async () => { if (confirm('Libertar o nome "' + p.name + '" para novo registo? Os dados são mantidos.')) { await api('adminReleaseName', { participantId: p.id }); show('Participantes'); } }),
-      ' ',
-      p.blocked
-        ? btn('Desbloquear', async () => { if (confirm('Desbloquear "' + p.name + '"? Volta a poder participar. A fotografia ocultada não é reposta: usa Fotografias → Repor.')) { await api('adminBlockParticipant', { participantId: p.id, blocked: false }); show('Participantes'); } })
-        : btn('Bloquear', async () => { if (confirm('Bloquear "' + p.name + '"? Deixa de poder enviar fotografias, dar gostos e pedir remoções; a fotografia ativa é ocultada e fica privada. É reversível e nada é apagado.')) { await api('adminBlockParticipant', { participantId: p.id, blocked: true }); show('Participantes'); } }, 'red'));
-    v.append(el('div', { className: 'p' }, table(['Nome', 'Registo', 'Foto ativa', 'Gostos dados', 'Estado', ''], l.map((p) => [p.name, fmt(p.createdAt), p.activePhoto ? 'sim' : 'não', p.likesGiven, p.blocked ? 'bloqueado' : '', actions(p)]))));
+    v.append(el('div', { className: 'p' }, table(['Nome', 'Registo', 'Foto ativa', 'Gostos dados', ''], l.map((p) => [p.name, fmt(p.createdAt), p.activePhoto ? 'sim' : 'não', p.likesGiven,
+      p.nameReleased ? 'nome libertado' : btn('Libertar nome', async () => { if (confirm('Libertar o nome "' + p.name + '" para novo registo? Os dados são mantidos.')) { await api('adminReleaseName', { participantId: p.id }); show('Participantes'); } })]))));
   },
   Fotografias: async (v) => {
     const l = await api('adminPhotos');
     v.append(el('div', { className: 'p' }, table(['', 'Participante', 'Estado', 'Gostos', 'Enviada', 'Original', ''], l.map((p) => [
-      p.status === 'active' ? el('img', { className: 't', src: img(p.fileId), alt: '', loading: 'lazy' }) : el('a', { href: p.viewUrl, target: '_blank', rel: 'noopener', textContent: 'ver (privada)' }), p.participantName, p.status, p.likeCount, fmt(p.createdAt),
+      el('img', { className: 't', src: img(p.fileId), alt: '', loading: 'lazy' }), p.participantName, p.status, p.likeCount, fmt(p.createdAt),
       p.originalUrl ? el('a', { href: p.originalUrl, target: '_blank', rel: 'noopener', textContent: mb(p.sizeOriginal) }) : 'a guardar…',
-      p.status === 'active' ? btn('Remover', async () => { if (confirm('Remover esta fotografia da galeria e tornar o ficheiro privado? É reversível (Repor).')) { await api('adminSetPhotoStatus', { photoId: p.id, status: 'removed' }); show('Fotografias'); } }, 'red')
+      p.status === 'active' ? btn('Remover', async () => { if (confirm('Remover esta fotografia da galeria? É reversível.')) { await api('adminSetPhotoStatus', { photoId: p.id, status: 'removed' }); show('Fotografias'); } }, 'red')
         : p.status === 'removed' ? btn('Repor', async () => { await api('adminSetPhotoStatus', { photoId: p.id, status: 'active' }); show('Fotografias'); }) : ''
     ]))));
   },
@@ -142,17 +137,17 @@ const TABS = {
     const row = (n, x) => [n, x.files, mb(x.bytes)], stor = el('div');
     const loadStor = async () => { stor.textContent = 'A calcular…'; const s = await api('adminStorage'); stor.replaceChildren(table(['Pasta', 'Ficheiros', 'Tamanho'], [row('Originais', s.originais), row('Otimizadas', s.otimizadas), row('Exportações', s.exportacoes)]), el('p', { className: 'dim', textContent: 'Drive: ' + mb(s.driveUsedBytes) + ' de ' + mb(s.driveLimitBytes) })); };
     const csv = (kind) => async () => { const r = await api('adminExport', { kind }); dl(r.filename, r.csv, 'text/csv'); };
-    const out = el('p', { className: 'dim' }), out2 = el('p', { className: 'dim' });
+    const out = el('p', { className: 'dim' }), out2 = el('div', { className: 'dim' });
     const link = (u, t) => el('a', { href: u, target: '_blank', rel: 'noopener', textContent: t });
     const backup = async () => { say('A criar cópia…'); const r = await api('adminBackup'); say(''); out2.replaceChildren('Cópia criada: ', link(r.url, r.name)); };
-    const winner = async () => { const r = await api('adminSaveWinner'); out2.replaceChildren('Vencedor (' + r.participantName + ', ' + r.likeCount + ' gostos) guardado: ', r.original ? link(r.original, 'original') : 'original em falta', ' · ', link(r.optimized, 'otimizada')); };
+    const winner = async () => { const r = await api('adminSaveWinner'); out2.replaceChildren(...r.podium.map((x) => el('div', {}, x.rank + '.º ' + x.participantName + ' (' + x.likeCount + ' gostos): ', x.original ? link(x.original, 'original') : 'original em falta', ' · ', link(x.optimized, 'otimizada')))); };
     v.append(
       el('div', { className: 'p' }, el('h3', { textContent: 'Armazenamento' }), btn('Calcular armazenamento', loadStor), stor),
       el('div', { className: 'p' }, el('h3', { textContent: 'Exportações' }),
         btn('Classificação (CSV)', csv('ranking')), ' ', btn('Participantes (CSV)', csv('participants')), ' ',
         btn('ZIP das fotografias otimizadas', async () => { say('A criar ZIP…'); const r = await api('adminExportZip'); say(''); out.replaceChildren('ZIP criado (' + r.photos + ' fotografias): ', el('a', { href: r.url, target: '_blank', rel: 'noopener', textContent: r.name })); }),
         out, el('p', { className: 'dim', textContent: 'Os originais completos estão na pasta "Fotografias Originais" do Google Drive; cada fotografia individual tem ligação na aba Fotografias.' }),
-        el('p', {}, btn('Cópia de segurança agora', backup), ' ', btn('Guardar vencedor no Drive', winner)), out2));
+        el('p', {}, btn('Cópia de segurança agora', backup), ' ', btn('Guardar pódio no Drive', winner)), out2));
   },
 };
 
