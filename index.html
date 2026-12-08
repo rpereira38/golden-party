@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: https://*.googleusercontent.com data:; connect-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f4ecd9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%23b18a3b%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2725%27 fill=%27none%27 stroke=%27%23f4ecd9%27 stroke-width=%273%27/%3E%3Ctext x=%2732%27 y=%2743%27 font-family=%27Georgia,serif%27 font-size=%2732%27 font-weight=%27bold%27 text-anchor=%27middle%27 fill=%27%23f4ecd9%27%3EG%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <script>const API_URL='https://script.google.com/macros/s/AKfycbyWyFt0lmQB4aKQJqViAWXpM7WRw3p15jlwVEz1BwWMAc_h1htBLmSXYykEsLc7bc8QGw/exec';(function(){try{var m=JSON.parse(localStorage.getItem('gp_me')||'null');window.__b=m?fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'bootMe',token:m.token})}):fetch(API_URL+'?action=boot')}catch(e){}})()</script>
@@ -58,19 +59,8 @@ span.ic{opacity:.4}
 .lk{margin:0;padding:0 14px 12px;font-size:14px;font-weight:600}
 .sk{height:520px;border:1px solid var(--line);border-radius:4px;background:linear-gradient(90deg,#efe4c8 25%,#f8f1df 50%,#efe4c8 75%);background-size:200% 100%;animation:sh 1.4s linear infinite}
 @keyframes sh{to{background-position:-200% 0}}
-.podium{margin:20px 0;padding:22px 12px 0;text-align:center;border:1px solid var(--gold-s);border-radius:4px;background:linear-gradient(180deg,#fffaf0,#f8f0dc);animation:glow 2.4s ease-in-out infinite alternate;overflow:hidden}
-.podium h2{margin:0;font:400 13px system-ui,sans-serif;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;color:var(--gold)}
-.pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;list-style:none;margin:18px -4px 0;padding:0}
-.pl{flex:1;min-width:0;max-width:170px;display:flex;flex-direction:column}
-.pl.p1{flex:1.4;max-width:220px;order:2}.pl.p2{order:1}.pl.p3{order:3}
-.pl img{display:block;width:100%;object-fit:cover;border-radius:2px;background:#efe4c8;aspect-ratio:1}
-.pl.p1 img{aspect-ratio:4/5;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--gold-s)}
-.pl .who{margin:8px 0 0;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pl .lk2{margin:0 0 8px;font-size:12px;color:var(--mut)}
-.ped{display:grid;place-items:center;color:#fff;font:600 15px system-ui,sans-serif;letter-spacing:.06em;border-radius:2px 2px 0 0}
-.p1 .ped{height:64px;background:linear-gradient(#c9a24c,#8a6a28);font-size:18px}
-.p2 .ped{height:46px;background:#6b6455}
-.p3 .ped{height:32px;background:#8a5a2b}
+.winner{margin:20px 0;padding:22px;text-align:center;border:1px solid var(--gold-s);border-radius:4px;background:linear-gradient(180deg,#fffaf0,#f8f0dc);animation:glow 2.4s ease-in-out infinite alternate}
+.winner img{width:100%;border-radius:2px;margin:12px 0}
 @keyframes glow{from{box-shadow:0 0 0 rgba(177,138,59,0)}to{box-shadow:0 0 34px rgba(177,138,59,.4)}}
 .msg{min-height:20px;font-size:14px;margin-top:10px}.msg:empty{display:none}.err{color:#b3261e}.okm{color:#2e7d32}
 progress{width:100%;margin-top:10px;accent-color:var(--gold)}
@@ -206,32 +196,23 @@ function confetti() {
     if (++t < 260) requestAnimationFrame(f); else c.remove();
   })();
 }
-const LUGAR = ['1.º', '2.º', '3.º'], MEDALHA = ['🥇', '🥈', '🥉'];
-function podiumOf(g) { return g.podium && g.podium.length ? g.podium : (g.winner ? [g.winner] : []); } // g.winner: dados antigos em cache
 function renderWinner() {
   const box = $('winnerBox'); box.replaceChildren();
-  const pod = G.state === 'ended' ? podiumOf(G).slice(0, 3) : [];
-  if (!pod.length) { box.hidden = true; return; }
+  if (!G.winner) { box.hidden = true; return; }
   box.hidden = false;
-  const w = mk('div', 'podium'), h = mk('h2');
+  const w = document.createElement('div'); w.className = 'winner';
+  const h = document.createElement('h2'); h.style.cssText = 'font-weight:400;color:var(--gold);margin:0';
   if (sessionStorage.getItem('gp_rev') !== '1') {
-    h.textContent = pod.length > 1 ? 'O pódio está decidido!' : 'O vencedor está decidido!';
-    const b = mk('button'); b.textContent = pod.length > 1 ? 'Revelar pódio' : 'Revelar vencedor'; b.style.cssText = 'margin:14px 0 22px';
+    h.textContent = 'O vencedor está decidido!';
+    const b = document.createElement('button'); b.textContent = 'Revelar vencedor'; b.style.marginTop = '14px';
     b.onclick = () => { sessionStorage.setItem('gp_rev', '1'); renderWinner(); confetti(); $('winnerBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
     w.append(h, b); box.append(w); return;
   }
-  h.textContent = '🏆 Pódio'; h.tabIndex = -1;
-  const ol = mk('ol', 'pod');
-  pod.forEach((p, i) => { // ordem do DOM = 1.º, 2.º, 3.º (leitores de ecrã); a ordem visual é feita por CSS
-    const li = mk('li', 'pl p' + (i + 1)), im = new Image();
-    im.alt = 'Fotografia em ' + LUGAR[i] + ' lugar, de ' + p.participantName; im.decoding = 'async';
-    im.src = imgUrl(p.fileId, i === 0 ? 720 : 400);
-    const who = mk('p', 'who'); who.textContent = p.participantName; who.title = p.participantName;
-    const lk = mk('p', 'lk2'); lk.textContent = p.likeCount === 1 ? '1 gosto' : p.likeCount + ' gostos';
-    const ped = mk('div', 'ped'); ped.textContent = MEDALHA[i] + ' ' + LUGAR[i];
-    li.append(im, who, lk, ped); ol.append(li);
-  });
-  w.append(h, ol); box.append(w); h.focus({ preventScroll: true });
+  h.textContent = '🏆 Fotografia vencedora'; h.tabIndex = -1;
+  const im = document.createElement('img'); im.src = imgUrl(G.winner.fileId, 1000); im.alt = 'Fotografia vencedora, de ' + G.winner.participantName;
+  const p = document.createElement('div'); p.textContent = G.winner.participantName + ' · ' + G.winner.likeCount + ' gostos';
+  p.style.fontWeight = '600';
+  w.append(h, im, p); box.append(w); h.focus({ preventScroll: true });
 }
 
 const cards = new Map();
